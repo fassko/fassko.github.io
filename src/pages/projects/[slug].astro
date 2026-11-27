@@ -20,7 +20,28 @@ interface Props {
 
 const { project } = Astro.props;
 const path = `/projects/${project.slug}/`;
-const description = project.overview?.[0] ?? project.description;
+
+function inlineMarkdownLinks(text: string): string {
+  const escaped = text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+
+  return escaped.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]+)\)/g,
+    (_match, label: string, link: string) => {
+      const isExternal = link.startsWith('http://') || link.startsWith('https://');
+      const attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a href="${link}"${attrs}>${label}</a>`;
+    },
+  );
+}
+
+function plainText(text: string): string {
+  return text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+}
+
+const description = plainText(project.overview?.[0] ?? project.description);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -58,8 +79,30 @@ const jsonLd = {
           />
         )
       }
+      {
+        project.stores && project.stores.length > 0 && (
+          <div class="project-stores">
+            {project.stores.map((store) => {
+              const ios = store.platform === 'ios';
+              return (
+                <a href={store.href} target="_blank" rel="noopener noreferrer">
+                  <img
+                    class={ios ? 'project-store-ios' : 'project-store-play'}
+                    src={ios ? '/images/download-appstore.svg' : '/images/google-play-badge.png'}
+                    alt={
+                      ios
+                        ? `Download ${project.title} on the App Store`
+                        : `Get ${project.title} on Google Play`
+                    }
+                  />
+                </a>
+              );
+            })}
+          </div>
+        )
+      }
       <div class="blog-content">
-        {project.overview?.map((paragraph) => <p>{paragraph}</p>)}
+        {project.overview?.map((paragraph) => <p set:html={inlineMarkdownLinks(paragraph)} />)}
 
         {
           project.stack && project.stack.length > 0 && (

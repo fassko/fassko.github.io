@@ -754,6 +754,40 @@ html.nav-open .nav-toggle span:nth-child(3) {
   width: fit-content;
 }
 
+.project-stores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 1.5rem;
+}
+
+.project-card .project-stores {
+  margin: 0.15rem 0 0;
+}
+
+.project-card .project-store-ios {
+  height: 30px;
+}
+
+.project-card .project-store-play {
+  height: 45px;
+}
+
+.project-store-ios,
+.project-store-play {
+  display: block;
+  width: auto;
+}
+
+.project-store-ios {
+  height: 40px;
+}
+
+.project-store-play {
+  height: 60px;
+}
+
 .project-filters {
   display: flex;
   flex-wrap: wrap;

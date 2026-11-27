@@ -29,7 +29,7 @@ function siteIntro(): string[] {
     '',
     `> ${siteConfig.description}`,
     '',
-    'Kristaps Grinbergs is Developer Relations Engineer Lead at Flare Network, based in Riga. He ships x402 payment integrations, AI agents that pay with stablecoins, Flare Confidential Compute (TEE) demos, and Flare AI Skills for coding agents.',
+    'Kristaps Grinbergs is Developer Relations Engineer Lead at Flare Network, based in Riga. He ships x402 payment integrations, AI agents that pay with stablecoins, Flare Confidential Compute (TEE) demos, the Flare MCP server, and Flare AI Skills for coding agents.',
     '',
   ];
 }

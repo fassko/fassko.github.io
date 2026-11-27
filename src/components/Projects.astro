@@ -1,5 +1,5 @@
 ---
-import { projects } from '@/data/projects';
+import { projectFilters, projects } from '@/data/projects';
 import type { Project } from '@/data/projects';
 import Divider from '@/components/Divider.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
@@ -28,18 +28,18 @@ const gridClass = layout === 'home' ? 'home-projects-grid' : 'projects-grid';
 {
   filterable && (
     <div class="project-filters" data-project-filters>
-      <button type="button" class="project-filter is-active" data-filter="all" aria-pressed="true">
-        all
-      </button>
-      <button type="button" class="project-filter" data-filter="web3" aria-pressed="false">
-        web3
-      </button>
-      <button type="button" class="project-filter" data-filter="ai" aria-pressed="false">
-        ai
-      </button>
-      <button type="button" class="project-filter" data-filter="ios" aria-pressed="false">
-        ios
-      </button>
+      {
+        projectFilters.map((filter) => (
+          <button
+            type="button"
+            class:list={['project-filter', { 'is-active': filter.id === 'all' }]}
+            data-filter={filter.id}
+            aria-pressed={filter.id === 'all' ? 'true' : 'false'}
+          >
+            {filter.label}
+          </button>
+        ))
+      }
     </div>
   )
 }

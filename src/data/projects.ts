@@ -1,7 +1,12 @@
-export type ProjectCategory = 'web3' | 'ai' | 'ios';
+export type ProjectCategory = 'web3' | 'ai' | 'ios' | 'tvos' | 'android';
 
 export interface ProjectLink {
   label: string;
+  href: string;
+}
+
+export interface ProjectStore {
+  platform: 'ios' | 'android';
   href: string;
 }
 
@@ -17,6 +22,7 @@ export interface Project {
   overview?: string[];
   architecture?: { title: string; copy: string }[];
   links?: ProjectLink[];
+  stores?: ProjectStore[];
 }
 
 export const projectFilters: { id: 'all' | ProjectCategory; label: string }[] = [
@@ -24,6 +30,8 @@ export const projectFilters: { id: 'all' | ProjectCategory; label: string }[] = 
   { id: 'web3', label: 'web3' },
   { id: 'ai', label: 'ai' },
   { id: 'ios', label: 'ios' },
+  { id: 'tvos', label: 'apple tv' },
+  { id: 'android', label: 'android' },
 ];
 
 export function projectPath(project: Project): string | undefined {
@@ -46,11 +54,45 @@ export const projects: Project[] = [
   {
     title: 'Flare Network',
     description:
-      "Developer Relations across Flare's product suite: [FAssets](https://flare.network/products/fassets) (trustless bridging for Bitcoin and XRP), the [Data Connector](https://flare.network/products/flare-data-connector) (verified external data on-chain), [Smart Accounts](https://flare.network/products/flare-smart-accounts) (DeFi from an XRPL wallet) and [Confidential Compute](https://dev.flare.network/fcc/overview) (TEE-based off-chain computation). Building developer tools, writing documentation, running hackathons and technical onboarding for the agent and builder ecosystem, including [x402](https://dev.flare.network/fxrp/token-interactions/x402-payments) payment integrations and [Flare AI Skills](/projects/flare-ai-skills/).",
+      "Developer Relations across Flare's product suite: [FAssets](https://flare.network/products/fassets) (trustless bridging for Bitcoin and XRP), the [Data Connector](https://flare.network/products/flare-data-connector) (verified external data on-chain), [Smart Accounts](https://flare.network/products/flare-smart-accounts) (DeFi from an XRPL wallet) and [Confidential Compute](https://dev.flare.network/fcc/overview) (TEE-based off-chain computation). Building developer tools, writing documentation, running hackathons and technical onboarding for the agent and builder ecosystem, including [x402](https://dev.flare.network/fxrp/token-interactions/x402-payments) payment integrations, the [Flare MCP server](/projects/flare-mcp/), and [Flare AI Skills](/projects/flare-ai-skills/).",
     image: 'flare-devhub.jpg',
     link: 'https://flare.network',
     tags: ['solidity', 'typescript', 'x402', 'ai'],
     categories: ['web3', 'ai'],
+  },
+  {
+    title: 'Flare MCP Server',
+    slug: 'flare-mcp',
+    description:
+      'A hosted MCP server at [mcp.flare.network](https://mcp.flare.network/) that gives coding agents live Flare data: Developer Hub search, chain state, and unsigned transactions for FTSO, FDC, FAssets, Smart Accounts, and Confidential Compute.',
+    image: 'flare-mcp.jpg',
+    link: 'https://mcp.flare.network/',
+    tags: ['mcp', 'ai', 'agents'],
+    categories: ['ai', 'web3'],
+    stack: ['MCP', 'Streamable HTTP', 'Flare RPC', 'Developer Hub'],
+    overview: [
+      'The Flare MCP server connects Cursor, Claude Code, Claude Desktop, and other MCP clients to live Flare data. No API key. Responses are JSON over streamable HTTP at [mcp.flare.network](https://mcp.flare.network/).',
+      'It searches the Developer Hub, reads chain and protocol state, and builds unsigned transactions for FTSO, FDC, FAssets, Smart Accounts, and Confidential Compute. The client signs and sends those transactions. The server does not.',
+    ],
+    architecture: [
+      {
+        title: 'What the agent can do',
+        copy: 'Ask in plain language. flare is Flare Mainnet and coston2 is the testnet. Typical asks: the current FLR/USD price, FXRP agents with free collateral, what an XRPPayment attestation proves, or whether mainnet is synced and which FSP voting round is open.',
+      },
+      {
+        title: 'Reads and unsigned transactions',
+        copy: 'Tools that read state return chain and protocol data. Tools named *_build_* return an unsigned transaction and a simulation. Sign and send that transaction in your own wallet.',
+      },
+      {
+        title: 'How clients connect',
+        copy: 'Claude Code adds it with claude mcp add --transport http. Cursor points ~/.cursor/mcp.json at the same URL. Claude Desktop connects through mcp-remote because it starts a local command.',
+      },
+    ],
+    links: [
+      { label: 'mcp.flare.network', href: 'https://mcp.flare.network/' },
+      { label: 'Developer Hub guide', href: 'https://dev.flare.network/network/guides/flare-mcp-server' },
+      { label: 'Flare AI Skills', href: '/projects/flare-ai-skills/' },
+    ],
   },
   {
     title: 'Flare AI Skills',
@@ -78,6 +120,7 @@ export const projects: Project[] = [
     ],
     links: [
       { label: 'Developer Hub guide', href: 'https://dev.flare.network/network/guides/flare-ai-skills' },
+      { label: 'Flare MCP server', href: '/projects/flare-mcp/' },
       { label: 'x402 weather agent', href: '/projects/x402-agent/' },
       { label: 'Write-up: x402 + AI agents', href: '/blog/x402-ai-agent-stablecoin-payments/' },
     ],
@@ -123,11 +166,59 @@ export const projects: Project[] = [
   },
   {
     title: 'Latvia Weather',
+    slug: 'latvia-weather',
     description:
-      'Live weather observations across Latvia from national meteorology and road data sources.',
+      'LVĢMC forecasts, warnings, and a 72-hour map for places across Latvia — on the web, iPhone, Apple TV, and Android.',
     image: 'weather-latvia-com.jpg',
     link: 'https://latvia-weather.com/en',
-    tags: ['web'],
+    tags: ['web', 'ios', 'apple tv', 'android'],
+    categories: ['ios', 'tvos', 'android'],
+    stack: ['Next.js', 'Leaflet', 'LVĢMC open data', 'MCP', 'iOS', 'Apple TV', 'Android'],
+    stores: [
+      {
+        platform: 'ios',
+        href: 'https://apps.apple.com/us/app/latvia-weather/id6820900202',
+      },
+      {
+        platform: 'android',
+        href: 'https://play.google.com/store/apps/details?id=com.fassko.latviaweather.lv',
+      },
+    ],
+    overview: [
+      'Latvia Weather publishes official forecasts from the Latvian Environment, Geology and Meteorology Centre (LVĢMC) for more than 600 places. The same forecast is on [latvia-weather.com](https://latvia-weather.com/en), on [iPhone, iPad, Apple TV, and Apple Watch](https://apps.apple.com/us/app/latvia-weather/id6820900202?platform=appleTV), and on [Android](https://play.google.com/store/apps/details?id=com.fassko.latviaweather.lv).',
+      'Hourly conditions, a 10-day outlook, yellow, orange, and red warnings, and a map you can scrub 72 hours ahead. The site also serves a public HTTP API and an MCP server, so an agent can read the same data.',
+    ],
+    architecture: [
+      {
+        title: 'Forecasts and warnings',
+        copy: 'Forecasts and map temperatures come from videscentrs.lvgmc.lv. If that feed is down, the site falls back to the LVĢMC city forecast dataset on data.gov.lv, which covers about 24 hours and leaves out rain probability, snow amount, and cloud cover. Warnings come from the data.gov.lv hydrometeorological warnings dataset. The feed refreshes about every 15 minutes when LVĢMC publishes a new one.',
+      },
+      {
+        title: 'Map, climate, and roads',
+        copy: 'The map shows temperatures across Latvia and active warning polygons. Day and hour controls scrub the next 72 hours. A climate block compares the last complete month with 1991–2020 normals at the nearest station. Road weather stations and traffic cameras come from Latvijas Valsts ceļi through the National Access Point.',
+      },
+      {
+        title: 'iOS, Apple TV, and Android',
+        copy: 'The App Store app runs on iPhone, iPad, Apple TV, and Apple Watch. iPhone and iPad have Home Screen and Lock Screen widgets, and the Watch has complications. The Android app adds home screen widgets, a Quick Settings tile, the current temperature in the status bar, and Material You colours. The apps save favourite places, notify on warnings, and include an assistant for questions about the forecast. English, Latvian, and Russian. Forecasts come from LVĢMC through latvia-weather.com. The apps are independent of LVĢMC.',
+      },
+      {
+        title: 'API and MCP',
+        copy: 'Public routes return the hourly forecast, every location, historical climate, active alarms, and road weather. The MCP server at latvia-weather.com/api/mcp exposes list_locations, search_location, get_forecast, get_historical_climate, and get_weather_alarms.',
+      },
+    ],
+    links: [
+      { label: 'latvia-weather.com', href: 'https://latvia-weather.com/en' },
+      {
+        label: 'iOS and Apple TV on the App Store',
+        href: 'https://apps.apple.com/us/app/latvia-weather/id6820900202?platform=appleTV',
+      },
+      {
+        label: 'Android on Google Play',
+        href: 'https://play.google.com/store/apps/details?id=com.fassko.latviaweather.lv',
+      },
+      { label: 'Source on GitHub', href: 'https://github.com/fassko/latvia-weather' },
+      { label: 'About the weather data', href: 'https://latvia-weather.com/en/about' },
+    ],
   },
   {
     title: 'Salto X',
@@ -167,7 +258,7 @@ export const projects: Project[] = [
     image: 'qminder-apple-tv.png',
     link: 'https://www.qminder.com',
     tags: ['tvos', 'websockets'],
-    categories: ['ios'],
+    categories: ['ios', 'tvos'],
   },
   {
     title: 'Qminder iPad',
