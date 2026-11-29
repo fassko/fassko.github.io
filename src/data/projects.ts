@@ -1,4 +1,10 @@
-export type ProjectCategory = 'web3' | 'ai' | 'ios' | 'tvos' | 'android';
+export type ProjectCategory = 'web3' | 'ai' | 'web' | 'ios' | 'tvos' | 'android';
+
+/**
+ * case-study: has its own page at /projects/<slug>/; the card always opens it.
+ * archive: shown in the compact "Earlier work" list; links out only if `link` is set.
+ */
+export type ProjectKind = 'case-study' | 'archive';
 
 export interface ProjectLink {
   label: string;
@@ -10,14 +16,24 @@ export interface ProjectStore {
   href: string;
 }
 
-export interface Project {
+interface ProjectBase {
   title: string;
+  /** Plain text. Shown on cards and in the archive list. */
   description: string;
+  /** 'retired' projects are kept in data but not rendered anywhere. */
+  status?: 'live' | 'retired';
+  role?: string;
+  year?: string;
   image?: string;
   link?: string;
-  slug?: string;
   tags?: string[];
   categories?: ProjectCategory[];
+}
+
+export interface CaseStudyProject extends ProjectBase {
+  kind: 'case-study';
+  slug: string;
+  gallery?: { src: string; alt: string }[];
   stack?: string[];
   overview?: string[];
   architecture?: { title: string; copy: string }[];
@@ -25,46 +41,77 @@ export interface Project {
   stores?: ProjectStore[];
 }
 
+export interface ArchiveProject extends ProjectBase {
+  kind: 'archive';
+}
+
+export type Project = CaseStudyProject | ArchiveProject;
+
 export const projectFilters: { id: 'all' | ProjectCategory; label: string }[] = [
   { id: 'all', label: 'all' },
   { id: 'web3', label: 'web3' },
   { id: 'ai', label: 'ai' },
+  { id: 'web', label: 'web' },
   { id: 'ios', label: 'ios' },
   { id: 'tvos', label: 'apple tv' },
   { id: 'android', label: 'android' },
 ];
 
-export function projectPath(project: Project): string | undefined {
-  return project.slug ? `/projects/${project.slug}/` : undefined;
+export function projectPath(project: CaseStudyProject): string {
+  return `/projects/${project.slug}/`;
 }
 
-export function projectHref(project: Project): string | undefined {
-  return projectPath(project) ?? project.link;
+export function visibleProjects(): Project[] {
+  return projects.filter((project) => project.status !== 'retired');
 }
 
-export function isExternalProjectHref(project: Project): boolean {
-  return !project.slug && Boolean(project.link);
+export function caseStudies(): CaseStudyProject[] {
+  return visibleProjects().filter(
+    (project): project is CaseStudyProject => project.kind === 'case-study',
+  );
 }
 
-export function projectPages(): Project[] {
-  return projects.filter((project) => Boolean(project.slug));
+export function archiveProjects(): ArchiveProject[] {
+  return visibleProjects().filter(
+    (project): project is ArchiveProject => project.kind === 'archive',
+  );
+}
+
+/** Pages generated under /projects/<slug>/. */
+export function projectPages(): CaseStudyProject[] {
+  return caseStudies();
 }
 
 export const projects: Project[] = [
   {
+    kind: 'case-study',
     title: 'Flare Network',
+    slug: 'flare-network',
+    role: 'DevRel Engineer Lead',
     description:
-      "Developer Relations across Flare's product suite: [FAssets](https://flare.network/products/fassets) (trustless bridging for Bitcoin and XRP), the [Data Connector](https://flare.network/products/flare-data-connector) (verified external data on-chain), [Smart Accounts](https://flare.network/products/flare-smart-accounts) (DeFi from an XRPL wallet) and [Confidential Compute](https://dev.flare.network/fcc/overview) (TEE-based off-chain computation). Building developer tools, writing documentation, running hackathons and technical onboarding for the agent and builder ecosystem, including [x402](https://dev.flare.network/fxrp/token-interactions/x402-payments) payment integrations, the [Flare MCP server](/projects/flare-mcp/), and [Flare AI Skills](/projects/flare-ai-skills/).",
+      "Developer Relations across Flare's product suite: developer tools, documentation, hackathons, and onboarding for builders and AI agents.",
     image: 'flare-devhub.jpg',
     link: 'https://flare.network',
     tags: ['solidity', 'typescript', 'x402', 'ai'],
     categories: ['web3', 'ai'],
+    overview: [
+      "I lead Developer Relations across Flare's product suite: [FAssets](https://flare.network/products/fassets) (trustless bridging for Bitcoin and XRP), the [Data Connector](https://flare.network/products/flare-data-connector) (verified external data on-chain), [Smart Accounts](https://flare.network/products/flare-smart-accounts) (DeFi from an XRPL wallet), and [Confidential Compute](https://dev.flare.network/fcc/overview) (TEE-based off-chain computation).",
+      'The work is building developer tools, writing documentation, running hackathons, and technical onboarding for the agent and builder ecosystem, including [x402](https://dev.flare.network/fxrp/token-interactions/x402-payments) payment integrations, the [Flare MCP server](/projects/flare-mcp/), and [Flare AI Skills](/projects/flare-ai-skills/).',
+    ],
+    links: [
+      { label: 'flare.network', href: 'https://flare.network' },
+      { label: 'Developer Hub', href: 'https://dev.flare.network' },
+      { label: 'Flare MCP server', href: '/projects/flare-mcp/' },
+      { label: 'Flare AI Skills', href: '/projects/flare-ai-skills/' },
+      { label: 'x402 weather agent', href: '/projects/x402-agent/' },
+    ],
   },
   {
+    kind: 'case-study',
     title: 'Flare MCP Server',
     slug: 'flare-mcp',
     description:
-      'A hosted MCP server at [mcp.flare.network](https://mcp.flare.network/) that gives coding agents live Flare data: Developer Hub search, chain state, and unsigned transactions for FTSO, FDC, FAssets, Smart Accounts, and Confidential Compute.',
+      'A hosted MCP server at mcp.flare.network that gives coding agents live Flare data: Developer Hub search, chain state, and unsigned transactions for FTSO, FDC, FAssets, Smart Accounts, and Confidential Compute.',
     image: 'flare-mcp.jpg',
     link: 'https://mcp.flare.network/',
     tags: ['mcp', 'ai', 'agents'],
@@ -95,6 +142,7 @@ export const projects: Project[] = [
     ],
   },
   {
+    kind: 'case-study',
     title: 'Flare AI Skills',
     slug: 'flare-ai-skills',
     description:
@@ -126,6 +174,7 @@ export const projects: Project[] = [
     ],
   },
   {
+    kind: 'case-study',
     title: 'x402 Weather Insurance Agent',
     slug: 'x402-agent',
     description:
@@ -165,6 +214,7 @@ export const projects: Project[] = [
     ],
   },
   {
+    kind: 'case-study',
     title: 'Latvia Weather',
     slug: 'latvia-weather',
     description:
@@ -172,7 +222,7 @@ export const projects: Project[] = [
     image: 'weather-latvia-com.jpg',
     link: 'https://latvia-weather.com/en',
     tags: ['web', 'ios', 'apple tv', 'android'],
-    categories: ['ios', 'tvos', 'android'],
+    categories: ['web', 'ios', 'tvos', 'android'],
     stack: ['Next.js', 'Leaflet', 'LVĢMC open data', 'MCP', 'iOS', 'Apple TV', 'Android'],
     stores: [
       {
@@ -221,15 +271,62 @@ export const projects: Project[] = [
     ],
   },
   {
+    kind: 'case-study',
     title: 'Salto X',
+    slug: 'salto-x',
+    role: 'Full-stack and Solidity developer',
+    year: '2022–2023',
     description:
-      'Tokenised employee ownership for remote companies — Solidity contracts on Polygon and a Next.js client.',
-    image: 'salto-x-dashboard-nft.png',
+      'Equity distribution for European companies — Solidity smart contracts and a full-stack Next.js app.',
+    image: 'salto-x-dashboard.jpg',
+    gallery: [
+      { src: 'salto-x-dashboard.jpg', alt: 'Salto X dashboard with equity split, option pools, and ownership table' },
+      { src: 'salto-x-grant.jpg', alt: 'Salto X grant page with a vesting schedule chart' },
+    ],
     link: 'https://www.saltox.co/',
     tags: ['solidity', 'nextjs', 'web3'],
-    categories: ['web3'],
+    categories: ['web3', 'web'],
+    stack: ['Solidity', 'Polygon', 'Next.js', 'React', 'TypeScript'],
+    overview: [
+      'Salto X helps European companies share their success with contributors, wherever they work: stock options, phantom shares, and cap tables in one place, with employee accounts so people can see what they hold.',
+      'I built Solidity smart contracts for a blockchain token solution and the full-stack Next.js web application around them.',
+    ],
+    links: [{ label: 'saltox.co', href: 'https://www.saltox.co/' }],
   },
   {
+    kind: 'case-study',
+    title: 'Qminder',
+    slug: 'qminder',
+    role: 'Technical co-founder',
+    year: '2011–2020',
+    description:
+      'Queue management for touchless customer service. Led mobile: the iOS dashboard, iPad self sign-in, and Apple TV queue displays.',
+    image: 'qminder-sign-in.png',
+    gallery: [
+      { src: 'qminder-sign-in.png', alt: 'Qminder self-service sign-in on iPad' },
+      { src: 'qminder-apple-tv.png', alt: 'Qminder queue display on Apple TV' },
+    ],
+    link: 'https://www.qminder.com',
+    tags: ['ios', 'ipad', 'tvos', 'websockets'],
+    categories: ['ios', 'tvos'],
+    stack: ['Swift', 'iOS', 'iPadOS', 'tvOS', 'WebSockets', 'Qminder Swift API'],
+    overview: [
+      'Qminder is a queue management system for touchless customer experience. I co-founded it and led mobile development for almost nine years: the iOS dashboard app, the iPad self sign-in app, and the Apple TV queue display.',
+    ],
+    architecture: [
+      {
+        title: 'iPad self sign-in',
+        copy: 'Customers sign themselves in on an iPad at the entrance. Native GPU animations, with a JavaScript bridge for configurable sign-in flows.',
+      },
+      {
+        title: 'Apple TV queue display',
+        copy: 'A waiting-room screen that shows who is being called. It stays live over websockets through the Qminder Swift API.',
+      },
+    ],
+    links: [{ label: 'qminder.com', href: 'https://www.qminder.com' }],
+  },
+  {
+    kind: 'archive',
     title: 'Sharentic',
     description:
       'On-demand rental platform built with SwiftUI and Firebase, with Stripe payments and an internal ops dashboard.',
@@ -238,13 +335,19 @@ export const projects: Project[] = [
     categories: ['ios'],
   },
   {
+    kind: 'archive',
     title: 'Vaal Dashboard',
+    role: 'CTO',
+    year: '2021',
     description:
       'Securitization tooling for capital markets — attract financing based on asset quality.',
     image: 'vaal-dashboard.png',
     tags: ['react', 'fintech'],
+    categories: ['web'],
   },
   {
+    kind: 'archive',
+    status: 'retired',
     title: 'Vibur',
     description:
       'Awareness calendar for pleasant and unpleasant events — short in-the-moment prompts.',
@@ -253,23 +356,7 @@ export const projects: Project[] = [
     categories: ['ios'],
   },
   {
-    title: 'Qminder Apple TV',
-    description: 'Queue displays over websockets using the Qminder Swift API.',
-    image: 'qminder-apple-tv.png',
-    link: 'https://www.qminder.com',
-    tags: ['tvos', 'websockets'],
-    categories: ['ios', 'tvos'],
-  },
-  {
-    title: 'Qminder iPad',
-    description:
-      'Self-service sign-in for customers — native GPU animations with a JavaScript bridge.',
-    image: 'qminder-sign-in.png',
-    link: 'https://www.qminder.com',
-    tags: ['ios', 'ipad'],
-    categories: ['ios'],
-  },
-  {
+    kind: 'archive',
     title: 'Dodies.lv',
     description: 'Outdoor trails map for Latvia — offline-friendly SwiftUI hiking guide.',
     image: 'dodies.png',
@@ -277,6 +364,7 @@ export const projects: Project[] = [
     categories: ['ios'],
   },
   {
+    kind: 'archive',
     title: 'Augi & Draugi',
     description: 'Map guide to plant-based dining across Latvia.',
     image: 'augidraugi.png',
@@ -284,6 +372,7 @@ export const projects: Project[] = [
     categories: ['ios'],
   },
   {
+    kind: 'archive',
     title: 'Hashberg',
     description: 'Organize hashtags by topic, copy them anywhere, and sync with iCloud.',
     image: 'hashberg.png',

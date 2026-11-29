@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { projectHref, projectPages } from '@/data/projects';
+import { projectPages, projectPath } from '@/data/projects';
 import { socialItems } from '@/data/social';
 import { siteConfig } from '@/site.config';
 import { absoluteUrl } from '@/utils/seo';
@@ -50,7 +50,7 @@ function pagesSection(): string[] {
 function projectsSection(): string[] {
   const lines = ['## Projects', ''];
   for (const project of projectPages()) {
-    const href = projectHref(project) ?? '/projects/';
+    const href = projectPath(project);
     lines.push(linkLine(project.title, href, project.description));
   }
   lines.push('');

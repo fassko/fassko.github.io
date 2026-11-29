@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import { projectPages, type Project } from '@/data/projects';
+import { projectPages, type CaseStudyProject } from '@/data/projects';
 import { siteConfig } from '@/site.config';
 import { personRef } from '@/utils/jsonld';
 import { absoluteUrl } from '@/utils/seo';
@@ -15,7 +15,7 @@ export function getStaticPaths() {
 }
 
 interface Props {
-  project: Project;
+  project: CaseStudyProject;
 }
 
 const { project } = Astro.props;
@@ -42,6 +42,8 @@ function plainText(text: string): string {
 }
 
 const description = plainText(project.overview?.[0] ?? project.description);
+const meta = [project.role, project.year].filter(Boolean).join(' · ');
+const gallery = (project.gallery ?? []).filter((item) => item.src !== project.image);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -49,7 +51,7 @@ const jsonLd = {
   name: project.title,
   description,
   url: absoluteUrl(path),
-  codeRepository: project.link,
+  codeRepository: project.link?.includes('github.com') ? project.link : undefined,
   programmingLanguage: project.stack?.join(', '),
   author: personRef(),
   keywords: (project.tags ?? []).join(', '),
@@ -67,6 +69,7 @@ const jsonLd = {
     <article class="project-page">
       <p class="section-label"><a href="/projects/">Projects</a></p>
       <h1 class="page-title">{project.title}</h1>
+      {meta && <p class="project-meta">{meta}</p>}
       {project.tags && project.tags.length > 0 && (
         <p class="project-tags">{project.tags.join(' · ')}</p>
       )}
@@ -103,6 +106,16 @@ const jsonLd = {
       }
       <div class="blog-content">
         {project.overview?.map((paragraph) => <p set:html={inlineMarkdownLinks(paragraph)} />)}
+
+        {
+          gallery.length > 0 && (
+            <div class="project-gallery">
+              {gallery.map((item) => (
+                <img src={`/images/${item.src}`} alt={item.alt} loading="lazy" />
+              ))}
+            </div>
+          )
+        }
 
         {
           project.stack && project.stack.length > 0 && (

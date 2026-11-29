@@ -621,12 +621,46 @@ html.nav-open .nav-toggle span:nth-child(3) {
 }
 
 .project-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg-elevated);
   overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+/* The title link stretches over the whole card, so the card has one destination. */
+.project-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.project-card:hover {
+  border-color: var(--border-strong);
+}
+
+.project-card:hover .project-card-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.project-card-link:focus-visible {
+  outline: none;
+}
+
+.project-card:has(.project-card-link:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Store badges sit above the stretched link and stay separately clickable. */
+.project-card .project-stores {
+  position: relative;
+  z-index: 2;
 }
 
 .project-card-featured-wide {
@@ -724,15 +758,12 @@ html.nav-open .nav-toggle span:nth-child(3) {
   font-size: 0.95rem;
 }
 
-.project-description a {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-}
 
-.project-description a:hover {
-  opacity: 1;
+.project-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
 }
 
 .project-card-row .project-description,
@@ -815,8 +846,99 @@ html.nav-open .nav-toggle span:nth-child(3) {
   background: var(--nav-hover);
 }
 
-.project-card[hidden] {
+.project-card[hidden],
+.project-archive[hidden],
+.project-archive-item[hidden] {
   display: none;
+}
+
+.project-filter-count {
+  opacity: 0.6;
+  margin-left: 0.15rem;
+}
+
+.project-archive {
+  margin-top: 2.75rem;
+}
+
+.project-archive-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.5rem;
+}
+
+.project-archive-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.project-archive-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.project-archive-item:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.project-archive-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.project-archive-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.project-archive-link {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.project-archive-link:hover {
+  color: var(--text);
+  opacity: 1;
+}
+
+.project-archive-description {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  max-width: var(--measure-wide);
+}
+
+.project-archive-item .project-tags {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.project-gallery {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.project-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
 
 /* --- BLOG / TALKS --- */

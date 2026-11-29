@@ -1,17 +1,39 @@
 ---
-import { projectFilters, projects } from '@/data/projects';
-import type { Project } from '@/data/projects';
+import { archiveProjects, caseStudies, projectFilters } from '@/data/projects';
+import type { CaseStudyProject, Project } from '@/data/projects';
 import Divider from '@/components/Divider.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
+import ProjectArchive from '@/components/ProjectArchive.astro';
 
 interface Props {
-  items?: Project[];
+  items?: CaseStudyProject[];
   showAllLink?: boolean;
   filterable?: boolean;
+  /** Render the "Earlier work" list under the case studies. */
+  showArchive?: boolean;
   layout?: 'home' | 'page';
 }
 
-const { items = projects, showAllLink = false, filterable = false, layout = 'page' } = Astro.props;
+const {
+  items = caseStudies(),
+  showAllLink = false,
+  filterable = false,
+  showArchive = false,
+  layout = 'page',
+} = Astro.props;
+
+const archive = showArchive ? archiveProjects() : [];
+const everything: Project[] = [...items, ...archive];
+
+const filters = projectFilters
+  .map((filter) => ({
+    ...filter,
+    count:
+      filter.id === 'all'
+        ? everything.length
+        : everything.filter((project) => project.categories?.includes(filter.id as never)).length,
+  }))
+  .filter((filter) => filter.count > 0);
 
 const [featured, ...rest] = items;
 const featuredVariant = layout === 'home' ? 'featured' : 'featured-wide';
@@ -27,16 +49,16 @@ const gridClass = layout === 'home' ? 'home-projects-grid' : 'projects-grid';
 
 {
   filterable && (
-    <div class="project-filters" data-project-filters>
+    <div class="project-filters" data-project-filters role="group" aria-label="Filter projects">
       {
-        projectFilters.map((filter) => (
+        filters.map((filter) => (
           <button
             type="button"
             class:list={['project-filter', { 'is-active': filter.id === 'all' }]}
             data-filter={filter.id}
             aria-pressed={filter.id === 'all' ? 'true' : 'false'}
           >
-            {filter.label}
+            {filter.label} <span class="project-filter-count">{filter.count}</span>
           </button>
         ))
       }
@@ -59,6 +81,7 @@ const gridClass = layout === 'home' ? 'home-projects-grid' : 'projects-grid';
       )
     }
   </div>
+  {showArchive && <ProjectArchive items={archive} />}
 </section>
 
 {
@@ -70,9 +93,13 @@ const gridClass = layout === 'home' ? 'home-projects-grid' : 'projects-grid';
         if (!root || !list) return;
 
         const buttons = [...root.querySelectorAll('[data-filter]')];
-        const items = [...list.querySelectorAll('.project-card')];
+        const items = [...list.querySelectorAll('[data-categories]')];
+        const archive = list.querySelector('[data-project-archive]');
+        const valid = new Set(buttons.map((button) => button.getAttribute('data-filter')));
 
-        function apply(filter) {
+        function apply(filter, updateUrl) {
+          if (!valid.has(filter)) filter = 'all';
+
           buttons.forEach((button) => {
             const active = button.getAttribute('data-filter') === filter;
             button.classList.toggle('is-active', active);
@@ -83,16 +110,29 @@ const gridClass = layout === 'home' ? 'home-projects-grid' : 'projects-grid';
             const categories = (item.getAttribute('data-categories') || '')
               .split(/\s+/)
               .filter(Boolean);
-            const show = filter === 'all' || categories.includes(filter);
-            item.hidden = !show;
+            item.hidden = !(filter === 'all' || categories.includes(filter));
           });
+
+          if (archive) {
+            archive.hidden = !archive.querySelector('[data-categories]:not([hidden])');
+          }
+
+          if (updateUrl) {
+            const url = new URL(window.location.href);
+            if (filter === 'all') url.searchParams.delete('f');
+            else url.searchParams.set('f', filter);
+            history.replaceState(null, '', url);
+          }
         }
 
         root.addEventListener('click', (event) => {
           const target = event.target.closest('[data-filter]');
           if (!target) return;
-          apply(target.getAttribute('data-filter'));
+          apply(target.getAttribute('data-filter'), true);
         });
+
+        const initial = new URL(window.location.href).searchParams.get('f');
+        if (initial) apply(initial, false);
       })();
     </script>
   )

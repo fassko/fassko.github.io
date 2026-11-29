@@ -1,0 +1,48 @@
+---
+import type { ArchiveProject } from '@/data/projects';
+
+interface Props {
+  items: ArchiveProject[];
+}
+
+const { items } = Astro.props;
+
+function linkLabel(link: string): string {
+  if (link.includes('apps.apple.com')) return 'App Store';
+  return new URL(link).hostname.replace(/^www\./, '');
+}
+---
+
+{
+  items.length > 0 && (
+    <section class="project-archive" data-project-archive aria-labelledby="project-archive-title">
+      <h2 class="project-archive-title" id="project-archive-title">Earlier work</h2>
+      <ul class="project-archive-list">
+        {items.map((project) => {
+          const meta = [project.year, ...(project.tags ?? [])].filter(Boolean).join(' · ');
+          return (
+            <li class="project-archive-item" data-categories={(project.categories ?? []).join(' ')}>
+              <div class="project-archive-head">
+                <h3 class="project-archive-name">{project.title}</h3>
+                {project.link && (
+                  <a
+                    class="project-archive-link"
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {linkLabel(project.link)}
+                    <span aria-hidden="true"> ↗</span>
+                    <span class="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                )}
+              </div>
+              <p class="project-archive-description">{project.description}</p>
+              {meta && <p class="project-tags">{meta}</p>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )
+}
