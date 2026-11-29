@@ -700,6 +700,11 @@ html.nav-open .nav-toggle span:nth-child(3) {
   display: contents;
 }
 
+/* Otherwise <source> elements become empty grid items in some browsers. */
+.project-picture > source {
+  display: none;
+}
+
 .project-card-image {
   width: 100%;
   height: 100%;
