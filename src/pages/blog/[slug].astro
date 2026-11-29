@@ -5,7 +5,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import TagList from '@/components/TagList.astro';
 import { siteConfig } from '@/site.config';
-import { postSlug } from '@/utils/post';
+import { bodyOpensWithDescription, postSlug } from '@/utils/post';
 import { absoluteUrl, seoDescription } from '@/utils/seo';
 import { personRef } from '@/utils/jsonld';
 
@@ -23,6 +23,8 @@ const slug = postSlug(post);
 const canonicalPath = `/blog/${slug}/`;
 const description = seoDescription(post.data.description);
 const documentTitle = post.data.seoTitle ?? post.data.title;
+const showDek =
+  !!post.data.description && !bodyOpensWithDescription(post.body ?? '', post.data.description);
 
 const sortedPosts = (await getCollection('blog')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -90,7 +92,7 @@ if (faq.length) {
   <Header selectedSection="blog" />
   <div class="wrapper">
     <section class="blog-list">
-      <div class="blog-item">
+      <div class="blog-item post">
         <h1>
           <a class="blog-title" href={`/blog/${slug}/`}>
             {post.data.title}
@@ -108,7 +110,7 @@ if (faq.length) {
               )
           }
         </div>
-        {post.data.description && <p class="post-dek">{post.data.description}</p>}
+        {showDek && <p class="post-dek">{post.data.description}</p>}
         <div class="blog-content">
           <Content />
           {
