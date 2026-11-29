@@ -1,6 +1,8 @@
 ---
+import { Picture } from 'astro:assets';
 import type { CaseStudyProject } from '@/data/projects';
 import { projectPath } from '@/data/projects';
+import { projectCover } from '@/data/project-covers';
 
 interface Props {
   project: CaseStudyProject;
@@ -9,7 +11,16 @@ interface Props {
 
 const { project, variant } = Astro.props;
 const href = projectPath(project);
-const image = project.image ? `/images/${project.image}` : undefined;
+const cover = projectCover(project);
+const fallback = !cover && project.image ? `/images/${project.image}` : undefined;
+// Cards are full width on phones, a third of the grid on desktop, and the
+// home page's first card is roughly 60% of the content width.
+const sizes =
+  variant === 'row'
+    ? '(max-width: 480px) 100vw, 180px'
+    : variant === 'grid'
+      ? '(max-width: 700px) 100vw, 360px'
+      : '(max-width: 820px) 100vw, 640px';
 const meta = [project.role, project.year].filter(Boolean).join(' · ');
 ---
 
@@ -17,7 +28,22 @@ const meta = [project.role, project.year].filter(Boolean).join(' · ');
   class={`project-card project-card-${variant}`}
   data-categories={(project.categories ?? []).join(' ')}
 >
-  {image && <img class="project-card-image" src={image} alt="" loading="lazy" />}
+  {
+    cover && (
+      <Picture
+        class="project-card-image"
+        src={cover}
+        alt=""
+        widths={[400, 640, 960, 1200]}
+        sizes={sizes}
+        formats={['avif', 'webp']}
+        pictureAttributes={{ class: 'project-picture' }}
+        loading="lazy"
+        decoding="async"
+      />
+    )
+  }
+  {fallback && <img class="project-card-image" src={fallback} alt="" loading="lazy" />}
   <div class="project-card-body">
     <h2 class="project-title">
       <a class="project-card-link" href={href}>{project.title}</a>

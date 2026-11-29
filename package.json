@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && cp dist/feed.xml dist/feed.rss && cp dist/sitemap-0.xml dist/sitemap.xml",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "covers": "node scripts/covers/generate.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
@@ -15,6 +16,7 @@
     "astro": "^7.4.13"
   },
   "devDependencies": {
+    "fontkitten": "^1.0.3",
     "typescript": "^7.0.2"
   }
 }
