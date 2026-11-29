@@ -33,7 +33,8 @@ interface ProjectBase {
 export interface CaseStudyProject extends ProjectBase {
   kind: 'case-study';
   slug: string;
-  gallery?: { src: string; alt: string }[];
+  /** `device: 'phone'` items render as a swipeable strip of tall screenshots. */
+  gallery?: { src: string; alt: string; device?: 'phone' }[];
   stack?: string[];
   overview?: string[];
   architecture?: { title: string; copy: string }[];
@@ -220,6 +221,13 @@ export const projects: Project[] = [
     description:
       'LVĢMC forecasts, warnings, and a 72-hour map for places across Latvia — on the web, iPhone, Apple TV, and Android.',
     image: 'weather-latvia-com.jpg',
+    gallery: [
+      { src: 'latvia-weather-iphone-1.jpg', alt: 'Latvia Weather on iPhone: Hourly forecast and 10-day outlook', device: 'phone' },
+      { src: 'latvia-weather-iphone-2.jpg', alt: 'Latvia Weather on iPhone: Weather map with temperatures across Latvia', device: 'phone' },
+      { src: 'latvia-weather-iphone-3.jpg', alt: 'Latvia Weather on iPhone: Wind forecast', device: 'phone' },
+      { src: 'latvia-weather-iphone-4.jpg', alt: 'Latvia Weather on iPhone: Weather warning notifications', device: 'phone' },
+      { src: 'latvia-weather-iphone-5.jpg', alt: 'Latvia Weather on iPhone: Home Screen and Lock Screen widgets', device: 'phone' },
+    ],
     link: 'https://latvia-weather.com/en',
     tags: ['web', 'ios', 'apple tv', 'android'],
     categories: ['web', 'ios', 'tvos', 'android'],

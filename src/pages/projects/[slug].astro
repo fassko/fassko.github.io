@@ -2,7 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import { Picture } from 'astro:assets';
 import { projectPages, type CaseStudyProject } from '@/data/projects';
+import { projectCover } from '@/data/project-covers';
 import { siteConfig } from '@/site.config';
 import { personRef } from '@/utils/jsonld';
 import { absoluteUrl } from '@/utils/seo';
@@ -43,7 +45,15 @@ function plainText(text: string): string {
 
 const description = plainText(project.overview?.[0] ?? project.description);
 const meta = [project.role, project.year].filter(Boolean).join(' · ');
-const gallery = (project.gallery ?? []).filter((item) => item.src !== project.image);
+const cover = projectCover(project);
+// With a generated cover as the hero, the original mockup moves into the gallery.
+const galleryItems = [...(project.gallery ?? [])];
+if (cover && project.image && !galleryItems.some((item) => item.src === project.image)) {
+  galleryItems.unshift({ src: project.image, alt: project.title });
+}
+const gallery = cover ? galleryItems : galleryItems.filter((item) => item.src !== project.image);
+const screens = gallery.filter((item) => item.device !== 'phone');
+const phones = gallery.filter((item) => item.device === 'phone');
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -74,12 +84,22 @@ const jsonLd = {
         <p class="project-tags">{project.tags.join(' · ')}</p>
       )}
       {
-        project.image && (
-          <img
+        cover ? (
+          <Picture
             class="project-page-image"
-            src={`/images/${project.image}`}
-            alt={project.title}
+            src={cover}
+            alt=""
+            widths={[400, 800, 1200]}
+            sizes="(max-width: 860px) 100vw, 800px"
+            formats={['avif', 'webp']}
+            pictureAttributes={{ class: 'project-picture' }}
+            loading="eager"
+            fetchpriority="high"
           />
+        ) : (
+          project.image && (
+            <img class="project-page-image" src={`/images/${project.image}`} alt={project.title} />
+          )
         )
       }
       {
@@ -108,10 +128,20 @@ const jsonLd = {
         {project.overview?.map((paragraph) => <p set:html={inlineMarkdownLinks(paragraph)} />)}
 
         {
-          gallery.length > 0 && (
+          screens.length > 0 && (
             <div class="project-gallery">
-              {gallery.map((item) => (
-                <img src={`/images/${item.src}`} alt={item.alt} loading="lazy" />
+              {screens.map((item) => (
+                <img src={`/images/${item.src}`} alt={item.alt} loading="lazy" decoding="async" />
+              ))}
+            </div>
+          )
+        }
+
+        {
+          phones.length > 0 && (
+            <div class="project-gallery-phones" role="list" aria-label={`${project.title} screenshots`}>
+              {phones.map((item) => (
+                <img role="listitem" src={`/images/${item.src}`} alt={item.alt} loading="lazy" decoding="async" />
               ))}
             </div>
           )
