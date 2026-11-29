@@ -1913,9 +1913,85 @@ audio {
 .project-page-image {
   display: block;
   width: 100%;
+  height: auto;
   max-width: var(--measure-wide);
-  margin: 1.25rem 0 1.75rem;
-  border-radius: 4px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  margin: 1.75rem 0 2rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.project-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: var(--measure-wide);
+}
+
+.project-header .page-title {
+  margin-bottom: 0.1rem;
+}
+
+.project-lede {
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: var(--text);
+  max-width: 42rem;
+}
+
+.project-header .project-tags {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.project-store-link {
+  display: inline-flex;
+}
+
+.blog-content .project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+}
+
+.blog-content .project-stack li {
+  margin: 0;
+  line-height: 1.4;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.blog-content .project-stack li::before,
+.blog-content .project-stack li::marker {
+  content: none;
+}
+
+.project-next {
+  display: flex;
+  margin-top: 2.5rem;
+}
+
+/* Gallery images keep their own border, so drop the generic post-image padding. */
+.blog-content .project-gallery img,
+.blog-content .project-gallery-phones img {
+  padding: 0;
+  margin: 0;
 }
 
 .post-next {
