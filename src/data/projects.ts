@@ -316,7 +316,7 @@ export const projects: Project[] = [
     architecture: [
       {
         title: 'iPad self sign-in',
-        copy: 'Customers sign themselves in on an iPad at the entrance. Native GPU animations, with a JavaScript bridge for configurable sign-in flows.',
+        copy: 'Customers sign themselves in on an iPad at the entrance and join the queue without waiting at a desk.',
       },
       {
         title: 'Apple TV queue display',
