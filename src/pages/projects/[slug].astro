@@ -10,17 +10,19 @@ import { personRef } from '@/utils/jsonld';
 import { absoluteUrl } from '@/utils/seo';
 
 export function getStaticPaths() {
-  return projectPages().map((project) => ({
+  const pages = projectPages();
+  return pages.map((project, index) => ({
     params: { slug: project.slug },
-    props: { project },
+    props: { project, next: pages[(index + 1) % pages.length] },
   }));
 }
 
 interface Props {
   project: CaseStudyProject;
+  next: CaseStudyProject;
 }
 
-const { project } = Astro.props;
+const { project, next } = Astro.props;
 const path = `/projects/${project.slug}/`;
 
 function inlineMarkdownLinks(text: string): string {
@@ -55,17 +57,46 @@ const gallery = cover ? galleryItems : galleryItems.filter((item) => item.src !=
 const screens = gallery.filter((item) => item.device !== 'phone');
 const phones = gallery.filter((item) => item.device === 'phone');
 
-const jsonLd = {
+const isGitHub = (href?: string) => Boolean(href?.includes('github.com'));
+const hostname = (href: string) => new URL(href).hostname.replace(/^www\./, '');
+
+// Main actions: the live product first, then source code. Store badges sit beside them.
+const visitHref = project.link && !isGitHub(project.link) ? project.link : undefined;
+const sourceHref = isGitHub(project.link)
+  ? project.link
+  : project.links?.find((item) => isGitHub(item.href))?.href;
+const actionHrefs = new Set([visitHref, sourceHref].filter(Boolean));
+const storeHrefs = new Set((project.stores ?? []).map((store) => store.href.split('?')[0]));
+// The Links section skips anything already offered as an action above.
+const extraLinks = (project.links ?? []).filter(
+  (item) => !actionHrefs.has(item.href) && !storeHrefs.has(item.href.split('?')[0]),
+);
+
+const shared = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareSourceCode',
   name: project.title,
   description,
   url: absoluteUrl(path),
-  codeRepository: project.link?.includes('github.com') ? project.link : undefined,
-  programmingLanguage: project.stack?.join(', '),
   author: personRef(),
   keywords: (project.tags ?? []).join(', '),
+  image: cover ? absoluteUrl(cover.src) : undefined,
 };
+const jsonLd = project.stores?.length
+  ? {
+      ...shared,
+      '@type': 'SoftwareApplication',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: project.stores.map((store) => (store.platform === 'ios' ? 'iOS' : 'Android')).join(', '),
+      sameAs: project.stores.map((store) => store.href),
+    }
+  : sourceHref && !visitHref
+    ? {
+        ...shared,
+        '@type': 'SoftwareSourceCode',
+        codeRepository: sourceHref,
+        programmingLanguage: project.stack?.join(', '),
+      }
+    : { ...shared, '@type': 'CreativeWork', sameAs: visitHref };
 ---
 
 <BaseLayout
@@ -78,11 +109,45 @@ const jsonLd = {
   <div class="wrapper">
     <article class="project-page">
       <p class="section-label"><a href="/projects/">Projects</a></p>
-      <h1 class="page-title">{project.title}</h1>
-      {meta && <p class="project-meta">{meta}</p>}
-      {project.tags && project.tags.length > 0 && (
-        <p class="project-tags">{project.tags.join(' · ')}</p>
-      )}
+      <header class="project-header">
+        <h1 class="page-title">{project.title}</h1>
+        <p class="project-lede">{project.description}</p>
+        {meta && <p class="project-meta">{meta}</p>}
+        {project.tags && project.tags.length > 0 && <p class="project-tags">{project.tags.join(' · ')}</p>}
+        {
+          (visitHref || sourceHref || project.stores?.length) && (
+            <div class="project-actions">
+              {visitHref && (
+                <a class="button button-primary" href={visitHref} target="_blank" rel="noopener noreferrer">
+                  Visit {hostname(visitHref)} <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              {sourceHref && (
+                <a
+                  class:list={['button', visitHref ? 'button-ghost' : 'button-primary']}
+                  href={sourceHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Source on GitHub <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              {project.stores?.map((store) => {
+                const ios = store.platform === 'ios';
+                return (
+                  <a class="project-store-link" href={store.href} target="_blank" rel="noopener noreferrer">
+                    <img
+                      class={ios ? 'project-store-ios' : 'project-store-play'}
+                      src={ios ? '/images/download-appstore.svg' : '/images/google-play-badge.png'}
+                      alt={ios ? `Download ${project.title} on the App Store` : `Get ${project.title} on Google Play`}
+                    />
+                  </a>
+                );
+              })}
+            </div>
+          )
+        }
+      </header>
       {
         cover ? (
           <Picture
@@ -100,28 +165,6 @@ const jsonLd = {
           project.image && (
             <img class="project-page-image" src={`/images/${project.image}`} alt={project.title} />
           )
-        )
-      }
-      {
-        project.stores && project.stores.length > 0 && (
-          <div class="project-stores">
-            {project.stores.map((store) => {
-              const ios = store.platform === 'ios';
-              return (
-                <a href={store.href} target="_blank" rel="noopener noreferrer">
-                  <img
-                    class={ios ? 'project-store-ios' : 'project-store-play'}
-                    src={ios ? '/images/download-appstore.svg' : '/images/google-play-badge.png'}
-                    alt={
-                      ios
-                        ? `Download ${project.title} on the App Store`
-                        : `Get ${project.title} on Google Play`
-                    }
-                  />
-                </a>
-              );
-            })}
-          </div>
         )
       }
       <div class="blog-content">
@@ -151,7 +194,7 @@ const jsonLd = {
           project.stack && project.stack.length > 0 && (
             <>
               <h2>Stack</h2>
-              <ul>
+              <ul class="project-stack">
                 {project.stack.map((item) => (
                   <li>{item}</li>
                 ))}
@@ -175,11 +218,11 @@ const jsonLd = {
         }
 
         {
-          project.links && project.links.length > 0 && (
+          extraLinks.length > 0 && (
             <>
               <h2>Links</h2>
               <ul>
-                {project.links.map((item) => {
+                {extraLinks.map((item) => {
                   const external = item.href.startsWith('http');
                   return (
                     <li>
@@ -195,6 +238,14 @@ const jsonLd = {
                 })}
               </ul>
             </>
+          )
+        }
+
+        {
+          next.slug !== project.slug && (
+            <a class="post-next project-next" href={`/projects/${next.slug}/`}>
+              Next project: {next.title} →
+            </a>
           )
         }
 
