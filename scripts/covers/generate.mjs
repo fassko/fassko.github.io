@@ -23,9 +23,9 @@ const H = 750;
 
 // ---------- helpers ----------
 
-function gradient([from, to], angle = 'diagonal') {
+function gradient([from, to], angle = 'diagonal', { width = W, height = H } = {}) {
   const [x2, y2] = angle === 'vertical' ? ['0', '1'] : ['1', '1'];
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
     <defs><linearGradient id="g" x1="0" y1="0" x2="${x2}" y2="${y2}">
       <stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>
     </linearGradient></defs>
@@ -110,7 +110,7 @@ async function text(str, { file, weight, size, color, alpha = 1 }) {
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
-async function render(name, background, layers) {
+async function render(name, background, layers, { width: canvasW = W, height: canvasH = H } = {}) {
   // Clip each layer to the canvas so bleeding screens don't make sharp throw.
   const clipped = [];
   for (const layer of layers) {
@@ -119,8 +119,8 @@ async function render(name, background, layers) {
     const top = Math.max(0, layer.top);
     const cropLeft = left - layer.left;
     const cropTop = top - layer.top;
-    const width = Math.min(meta.width - cropLeft, W - left);
-    const height = Math.min(meta.height - cropTop, H - top);
+    const width = Math.min(meta.width - cropLeft, canvasW - left);
+    const height = Math.min(meta.height - cropTop, canvasH - top);
     if (width <= 0 || height <= 0) continue;
     const input =
       cropLeft || cropTop || width < meta.width || height < meta.height
@@ -140,9 +140,17 @@ const flareLaptopScreen = { x: 228, y: 270, w: 895, h: 560 };
 // ---------- covers ----------
 
 const covers = {
+  // The home page's lead card stretches this cover to about 1250px wide, so
+  // it is rendered at 2x from a 2x screenshot of dev.flare.network
+  // (1440x900 viewport, cookie banner removed).
   async 'flare-network'() {
-    const s = await screen(fromImages('flare-devhub.jpg'), flareLaptopScreen, 1000);
-    return [gradient(['#fff1f4', '#f9c2d1']), await place(s, 100, 110, { opacity: 0.18 })];
+    const size = { width: W * 2, height: H * 2 };
+    const s = await screen(fromSources('flare-devhub.jpg'), null, 2000, { radius: 36 });
+    return [
+      gradient(['#fff1f4', '#f9c2d1'], 'diagonal', size),
+      await place(s, 200, 220, { blur: 56, opacity: 0.18 }),
+      size,
+    ];
   },
 
   async 'flare-mcp'() {
@@ -225,6 +233,6 @@ await mkdir(outDir, { recursive: true });
 const only = process.argv.slice(2);
 for (const [name, build] of Object.entries(covers)) {
   if (only.length && !only.includes(name)) continue;
-  const [background, layers] = await build();
-  await render(name, background, layers);
+  const [background, layers, size] = await build();
+  await render(name, background, layers, size);
 }
