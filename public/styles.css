@@ -593,7 +593,6 @@ html.nav-open .nav-toggle span:nth-child(3) {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
   gap: 1.1rem;
-  align-items: start;
 }
 
 .home-projects-list {
@@ -716,6 +715,28 @@ html.nav-open .nav-toggle span:nth-child(3) {
 .project-card-grid .project-card-image {
   aspect-ratio: 16 / 10;
   height: auto;
+}
+
+/* Home page lead card: matches the height of the list beside it, and the
+   cover grows to fill the extra space instead of leaving a gap below. */
+@media (min-width: 821px) {
+  .project-card-featured .project-card-image {
+    flex: 1 1 auto;
+    min-height: 0;
+    object-position: left top;
+  }
+
+  .project-card-featured .project-card-body {
+    flex: 0 0 auto;
+  }
+
+  .home-projects-list .project-card-row .project-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
 }
 
 /* Home page rows: a small 16:10 thumbnail instead of a stretched column. */
