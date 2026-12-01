@@ -36,6 +36,9 @@ const filters = projectFilters
   .filter((filter) => filter.count > 0);
 
 const [featured, ...rest] = items;
+// Home: up to three cards beside the lead card, the rest in a row underneath.
+const beside = layout === 'home' ? rest.slice(0, 3) : rest;
+const below = layout === 'home' ? rest.slice(3) : [];
 const featuredVariant = layout === 'home' ? 'featured' : 'featured-wide';
 const secondaryVariant = layout === 'home' ? 'row' : 'grid';
 const gridClass = layout === 'home' ? 'home-projects-grid' : 'projects-grid';
@@ -71,11 +74,20 @@ const gridClass = layout === 'home' ? 'home-projects-grid' : 'projects-grid';
     {featured && <ProjectCard project={featured} variant={featuredVariant} />}
     {
       layout === 'home' ? (
-        <div class="home-projects-list">
-          {rest.map((project) => (
-            <ProjectCard project={project} variant={secondaryVariant} />
-          ))}
-        </div>
+        <>
+          <div class="home-projects-list">
+            {beside.map((project) => (
+              <ProjectCard project={project} variant={secondaryVariant} />
+            ))}
+          </div>
+          {below.length > 0 && (
+            <div class="home-projects-list home-projects-below">
+              {below.map((project) => (
+                <ProjectCard project={project} variant={secondaryVariant} />
+              ))}
+            </div>
+          )}
+        </>
       ) : (
         rest.map((project) => <ProjectCard project={project} variant={secondaryVariant} />)
       )
