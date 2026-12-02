@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Match Publish tag paths: lowercase, spaces → hyphens, strip other punctuation. */
@@ -21,6 +22,36 @@ function parseDate(value) {
   if (!value) return undefined;
   const date = new Date(value.trim());
   return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+function git(args) {
+  return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+}
+
+/**
+ * Date of the last commit touching any of `files`. Returns undefined outside a git checkout or
+ * in a shallow clone (where every file would get the HEAD date), so the sitemap omits lastmod
+ * rather than claiming every page changed at build time.
+ */
+let gitUsable;
+function lastCommitDate(files) {
+  if (gitUsable === undefined) {
+    try {
+      gitUsable = git(['rev-parse', '--is-shallow-repository']) === 'false';
+    } catch {
+      gitUsable = false;
+    }
+  }
+  if (!gitUsable) return undefined;
+  try {
+    return parseDate(git(['log', '-1', '--format=%cI', '--', ...files]));
+  } catch {
+    return undefined;
+  }
+}
+
+function latest(...dates) {
+  return dates.filter(Boolean).sort((a, b) => b - a)[0];
 }
 
 /**
@@ -66,30 +97,33 @@ export function collectSitemapData(site = 'https://kristaps.me') {
     if (lastmod) lastmodByPath.set(path, lastmod);
   }
 
-  // Static page lastmod from source file mtime when available.
+  // Static pages: last commit touching the page or the data it renders. Listing pages also
+  // change whenever a post is published or updated.
+  const newestPost = latest(...[...lastmodByPath.entries()].filter(([p]) => p.startsWith('/blog/')).map(([, d]) => d));
+  const layout = ['src/layouts', 'src/components', 'src/site.config.ts'];
   const staticSources = [
-    ['/', 'src/pages/index.astro'],
-    ['/about/', 'src/pages/about.astro'],
-    ['/blog/', 'src/pages/blog/index.astro'],
-    ['/talks/', 'src/pages/talks.astro'],
-    ['/projects/', 'src/pages/projects.astro'],
-    ['/tags/', 'src/pages/tags/index.astro'],
+    ['/', ['src/pages/index.astro', 'src/data/projects.ts', ...layout], true],
+    ['/about/', ['src/pages/about.astro', ...layout], false],
+    ['/contact/', ['src/pages/contact.astro', ...layout], false],
+    ['/blog/', ['src/pages/blog/index.astro', ...layout], true],
+    ['/talks/', ['src/pages/talks.astro', 'src/data/talks.json', ...layout], false],
+    ['/projects/', ['src/pages/projects.astro', 'src/data/projects.ts', ...layout], false],
+    ['/tags/', ['src/pages/tags/index.astro', ...layout], true],
   ];
-  for (const [path, rel] of staticSources) {
+  for (const [path, files, listsPosts] of staticSources) {
     if (lastmodByPath.has(path)) continue;
-    try {
-      lastmodByPath.set(path, statSync(join(process.cwd(), rel)).mtime);
-    } catch {
-      // ignore missing paths
-    }
+    const date = latest(lastCommitDate(files), listsPosts ? newestPost : undefined);
+    if (date) lastmodByPath.set(path, date);
   }
 
   // Project detail pages.
   try {
-    const projectsMtime = statSync(join(process.cwd(), 'src/data/projects.ts')).mtime;
     const projectsRaw = readFileSync(join(process.cwd(), 'src/data/projects.ts'), 'utf8');
-    for (const match of projectsRaw.matchAll(/slug:\s*'([^']+)'/g)) {
-      lastmodByPath.set(`/projects/${match[1]}/`, projectsMtime);
+    const projectsDate = lastCommitDate(['src/data/projects.ts', 'src/pages/projects/[slug].astro']);
+    if (projectsDate) {
+      for (const match of projectsRaw.matchAll(/slug:\s*'([^']+)'/g)) {
+        lastmodByPath.set(`/projects/${match[1]}/`, projectsDate);
+      }
     }
   } catch {
     // ignore

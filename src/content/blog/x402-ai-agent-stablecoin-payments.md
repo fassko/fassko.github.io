@@ -2,9 +2,9 @@
 date: 2026-09-10 00:00
 updated: 2026-09-10 00:00
 title: "What is x402? How I charged a weather API in stablecoins so an AI agent could pay"
-seoTitle: "What is x402? AI agent stablecoin payments"
+seoTitle: "What is x402? AI agent stablecoin payments on Flare Network"
 tags: x402, AI agents, stablecoins, web3, flare
-description: "x402 turns HTTP 402 into a payment handshake. I used it on Flare so an AI agent could pay per weather API call in an ERC-20, with the API key locked inside a TEE."
+description: "x402 turns HTTP 402 into a payment handshake. I used it on Flare Network so an AI agent could pay per weather API call in an ERC-20, with the API key locked inside a TEE."
 faq:
   - question: What is x402?
     answer: "x402 is an open protocol that reuses HTTP 402 Payment Required for on-chain payments. A server returns 402 with price, token, and payee. The client pays, retries the request, and gets 200. It is meant for APIs and AI agents that cannot walk through a card checkout."
@@ -20,7 +20,7 @@ faq:
 
 x402 is an open payment protocol that reuses the long-idle HTTP 402 Payment Required status. When a client asks for a paid resource, the server answers 402 with the price, the token, and who to pay. The client pays on-chain, retries, and gets 200. That handshake is useful for APIs and for AI agents, because neither of them can click through Stripe.
 
-I wanted that for a real call, not a `/premium-data` stub. The demo is [parametric rainfall insurance on Flare](/projects/x402-agent/): an agent pays per weather fetch, a TEE checks the payment, then OpenWeatherMap runs with the API key still inside the enclave.
+I wanted that for a real call, not a `/premium-data` stub. The demo is [parametric rainfall insurance on Flare Network](/projects/x402-agent/): an agent pays per weather fetch, a TEE checks the payment, then OpenWeatherMap runs with the API key still inside the enclave.
 
 ## What is x402?
 

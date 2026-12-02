@@ -6,7 +6,8 @@ import { Picture } from 'astro:assets';
 import { projectPages, type CaseStudyProject } from '@/data/projects';
 import { projectCover } from '@/data/project-covers';
 import { siteConfig } from '@/site.config';
-import { personRef } from '@/utils/jsonld';
+import { breadcrumbJsonLd, personRef } from '@/utils/jsonld';
+import { projectMarkdownPath } from '@/utils/markdown';
 import { absoluteUrl } from '@/utils/seo';
 
 export function getStaticPaths() {
@@ -81,7 +82,8 @@ const shared = {
   keywords: (project.tags ?? []).join(', '),
   image: cover ? absoluteUrl(cover.src) : undefined,
 };
-const jsonLd = project.stores?.length
+const ogImage = cover ? absoluteUrl(`/og/projects/${project.slug}.jpg`) : undefined;
+const mainJsonLd = project.stores?.length
   ? {
       ...shared,
       '@type': 'SoftwareApplication',
@@ -97,12 +99,16 @@ const jsonLd = project.stores?.length
         programmingLanguage: project.stack?.join(', '),
       }
     : { ...shared, '@type': 'CreativeWork', sameAs: visitHref };
+const jsonLd = [mainJsonLd, breadcrumbJsonLd([['Projects', '/projects/'], [project.title, path]])];
 ---
 
 <BaseLayout
-  title={project.title}
+  title={project.seoTitle ?? project.title}
   description={description}
   canonicalURL={path}
+  image={ogImage}
+  imageAlt={project.title}
+  markdownPath={projectMarkdownPath(project)}
   jsonLd={jsonLd}
 >
   <Header selectedSection="projects" />

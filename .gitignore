@@ -55,3 +55,6 @@ _site/
 /.build
 /.publish
 /.vscode
+
+# Generated Open Graph images (npm run og)
+public/og/
