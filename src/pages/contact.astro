@@ -1,0 +1,77 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import SocialItems from '@/components/SocialItems.astro';
+import { siteConfig } from '@/site.config';
+import { breadcrumbJsonLd, personRef } from '@/utils/jsonld';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: `Contact ${siteConfig.name}`,
+    url: `${siteConfig.url}/contact/`,
+    mainEntity: {
+      ...personRef(),
+      email: siteConfig.email,
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'consulting, speaking, and workshops',
+        email: siteConfig.email,
+      },
+    },
+  },
+  breadcrumbJsonLd([['Contact', '/contact/']]),
+];
+---
+
+<BaseLayout
+  title="Contact"
+  description="Contact Kristaps Grinbergs, Developer Relations Engineer Lead at Flare Network, about consulting, conference talks, workshops, x402, and AI agents."
+  jsonLd={jsonLd}
+>
+  <Header />
+  <div class="wrapper">
+    <section class="about-me">
+      <div class="about-me-text">
+        <h1 class="page-title">Contact</h1>
+        <p>
+          The quickest way to reach me is email:
+          <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>. I'm based in Riga, Latvia,
+          and work with teams remotely.
+        </p>
+        <p>Good reasons to get in touch:</p>
+        <ul>
+          <li>
+            <strong>Consulting</strong> on products at the edge of AI and Web3: agent payments with
+            x402, stablecoin pay-per-call APIs, smart contracts, and mobile apps.
+          </li>
+          <li>
+            <strong>Talks, panels, and workshops.</strong> Past sessions are on the
+            <a href="/talks/">talks page</a>.
+          </li>
+          <li>
+            <strong>Building on Flare Network.</strong> I lead Developer Relations at
+            <a href="https://flare.network" target="_blank" rel="noopener noreferrer">Flare Network</a>.
+            For API details, the
+            <a href="https://dev.flare.network" target="_blank" rel="noopener noreferrer">Flare Developer Hub</a>
+            and the <a href="/projects/flare-mcp/">Flare MCP server</a> are the most current sources.
+          </li>
+        </ul>
+        <p>
+          You can also find me on LinkedIn, X, GitHub, and Telegram. More about my background is on
+          the <a href="/about/">about page</a>.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href={`mailto:${siteConfig.email}`}>Email me →</a>
+          <a class="button button-ghost" href="/about/">About me</a>
+        </div>
+      </div>
+      <div class="about-me-social-items">
+        <SocialItems />
+      </div>
+    </section>
+  </div>
+  <Footer />
+</BaseLayout>

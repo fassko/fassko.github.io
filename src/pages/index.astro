@@ -40,7 +40,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout canonicalURL="/" jsonLd={jsonLd}>
+<BaseLayout fullTitle={siteConfig.homeTitle} canonicalURL="/" markdownPath="/index.md" jsonLd={jsonLd}>
   <Header />
   <div class="wrapper">
     <Hero />

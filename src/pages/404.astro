@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Divider from '@/components/Divider.astro';
+import { postSlug } from '@/utils/post';
+
+const posts = await getCollection('blog');
+const recentPosts = posts
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 5);
+---
+
+<BaseLayout title="Page not found" description="This page does not exist on kristaps.me." noindex>
+  <Header />
+  <div class="wrapper">
+    <section class="not-found">
+      <p class="section-label">Error 404</p>
+      <h1 class="page-title">This page doesn't exist.</h1>
+      <p class="not-found-copy">
+        Nothing lives at <code class="not-found-path" data-not-found-path>this address</code>. If it
+        was an old post link, the post is probably under <a href="/blog/">/blog/</a> now.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="/">Go home →</a>
+        <a class="button button-ghost" href="/blog/">Browse the blog</a>
+        <a class="button button-ghost" href="/projects/">See the projects</a>
+      </div>
+    </section>
+  </div>
+  <div class="wrapper home-blog">
+    <Divider title="Recent posts" href="/blog/" count={posts.length} />
+    <div class="home-blog-list">
+      {
+        recentPosts.map((post) => (
+          <a class="home-blog-item" href={`/blog/${postSlug(post)}/`}>
+            <span class="home-blog-item-title">{post.data.title}</span>
+            {post.data.tags.length > 0 && (
+              <span class="home-blog-item-tags">{post.data.tags.join(' · ')}</span>
+            )}
+          </a>
+        ))
+      }
+    </div>
+    <p class="not-found-agents">
+      Looking for something specific? <a href="/tags/">Browse by tag</a>,
+      <a href="/talks/">see talks</a>, or <a href="/contact/">get in touch</a>. Agents:
+      <a href="/llms.txt">/llms.txt</a> indexes the whole site.
+    </p>
+  </div>
+  <Footer />
+</BaseLayout>
+
+<script is:inline>
+  // Show the path that was requested (GitHub Pages serves this file for every missing URL).
+  (() => {
+    const el = document.querySelector('[data-not-found-path]');
+    if (el && location.pathname !== '/404.html') el.textContent = location.pathname;
+  })();
+</script>

@@ -33,6 +33,8 @@ interface ProjectBase {
 export interface CaseStudyProject extends ProjectBase {
   kind: 'case-study';
   slug: string;
+  /** Shorter or more specific <title>; the H1 still uses `title`. */
+  seoTitle?: string;
   /** `device: 'phone'` items render as a swipeable strip of tall screenshots. */
   gallery?: { src: string; alt: string; device?: 'phone' }[];
   stack?: string[];
@@ -111,15 +113,16 @@ export const projects: Project[] = [
     kind: 'case-study',
     title: 'Flare MCP Server',
     slug: 'flare-mcp',
+    seoTitle: 'Flare MCP Server: Flare Network data for coding agents',
     description:
-      'A hosted MCP server at mcp.flare.network that gives coding agents live Flare data: Developer Hub search, chain state, and unsigned transactions for FTSO, FDC, FAssets, Smart Accounts, and Confidential Compute.',
+      'A hosted MCP server at mcp.flare.network that gives coding agents live Flare Network data: Developer Hub search, chain state, and unsigned transactions for FTSO, FDC, FAssets, Smart Accounts, and Confidential Compute.',
     image: 'flare-mcp.jpg',
     link: 'https://mcp.flare.network/',
     tags: ['mcp', 'ai', 'agents'],
     categories: ['ai', 'web3'],
     stack: ['MCP', 'Streamable HTTP', 'Flare RPC', 'Developer Hub'],
     overview: [
-      'The Flare MCP server connects Cursor, Claude Code, Claude Desktop, and other MCP clients to live Flare data. No API key. Responses are JSON over streamable HTTP at [mcp.flare.network](https://mcp.flare.network/).',
+      'The Flare MCP server connects Cursor, Claude Code, Claude Desktop, and other MCP clients to live Flare Network data. No API key. Responses are JSON over streamable HTTP at [mcp.flare.network](https://mcp.flare.network/).',
       'It searches the Developer Hub, reads chain and protocol state, and builds unsigned transactions for FTSO, FDC, FAssets, Smart Accounts, and Confidential Compute. The client signs and sends those transactions. The server does not.',
     ],
     architecture: [
@@ -146,15 +149,16 @@ export const projects: Project[] = [
     kind: 'case-study',
     title: 'Flare AI Skills',
     slug: 'flare-ai-skills',
+    seoTitle: 'Flare AI Skills: Flare Network agent skills for coding agents',
     description:
-      'Agent skills that give AI coding assistants like Cursor, Claude Code, Codex and other coding agents structured domain knowledge of Flare.',
+      'Agent skills that give AI coding assistants like Cursor, Claude Code, Codex and other coding agents structured domain knowledge of Flare Network.',
     image: 'flare-ai-skills.jpg',
     link: 'https://dev.flare.network/network/guides/flare-ai-skills',
     tags: ['ai', 'agents', 'devrel'],
     categories: ['ai', 'web3'],
     stack: ['Markdown skills', 'MCP', 'llms.txt', 'Cursor / Claude Code / Codex'],
     overview: [
-      'Flare AI Skills package Flare domain knowledge so coding agents stop guessing about FAssets, the Data Connector, Smart Accounts, Confidential Compute, and x402.',
+      'Flare AI Skills package Flare Network domain knowledge so coding agents stop guessing about FAssets, the Data Connector, Smart Accounts, Confidential Compute, and x402.',
       'The files come from the developer hub: markdown skills, an MCP server, and llms.txt. You drop them into Cursor, Claude Code, Codex, or any agent that reads skill files.',
     ],
     architecture: [
@@ -178,8 +182,9 @@ export const projects: Project[] = [
     kind: 'case-study',
     title: 'x402 Weather Insurance Agent',
     slug: 'x402-agent',
+    seoTitle: 'x402 Weather Insurance Agent on Flare Network',
     description:
-      'Parametric rainfall insurance on Flare. An AI agent pays per weather API call with x402. The TEE verifies on-chain FeeCollected before calling OpenWeatherMap.',
+      'Parametric rainfall insurance on Flare Network. An AI agent pays per weather API call with x402. The TEE verifies on-chain FeeCollected before calling OpenWeatherMap.',
     link: 'https://github.com/flare-foundation/fce-weather-insurance-x402-agent',
     tags: ['x402', 'ai-agents', 'stablecoins'],
     categories: ['web3', 'ai'],

@@ -15,6 +15,9 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        # Full history: the sitemap's lastmod dates come from git commit dates.
+        fetch-depth: 0
 
     - name: Setup Node.js
       uses: actions/setup-node@v4
@@ -76,3 +79,8 @@ jobs:
         CF_ZONE: ${{ secrets.CF_ZONE }}
         CF_API_EMAIL: ${{ secrets.CF_API_EMAIL }}
         CF_API_KEY: ${{ secrets.CF_API_KEY }}
+
+    - name: Notify IndexNow
+      # Bing (and other IndexNow engines) re-crawl changed URLs right away. Never fails the deploy.
+      continue-on-error: true
+      run: node scripts/indexnow.mjs 3

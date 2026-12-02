@@ -7,7 +7,8 @@ import TagList from '@/components/TagList.astro';
 import { siteConfig } from '@/site.config';
 import { bodyOpensWithDescription, postSlug } from '@/utils/post';
 import { absoluteUrl, seoDescription } from '@/utils/seo';
-import { personRef } from '@/utils/jsonld';
+import { breadcrumbJsonLd, personRef } from '@/utils/jsonld';
+import { postMarkdownPath } from '@/utils/markdown';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -43,6 +44,7 @@ function formatDate(date: Date): string {
 const modifiedTime = post.data.updated ?? post.data.date;
 const faq = post.data.faq ?? [];
 const author = personRef();
+const ogImage = absoluteUrl(`/og/blog/${slug}.jpg`);
 
 const jsonLd: Record<string, unknown>[] = [
   {
@@ -58,11 +60,13 @@ const jsonLd: Record<string, unknown>[] = [
       '@type': 'WebPage',
       '@id': absoluteUrl(canonicalPath),
     },
-    image: siteConfig.ogImage,
+    image: ogImage,
     keywords: (post.data.tags ?? []).join(', '),
     url: absoluteUrl(canonicalPath),
   },
 ];
+
+jsonLd.push(breadcrumbJsonLd([['Blog', '/blog/'], [post.data.title, canonicalPath]]));
 
 if (faq.length) {
   jsonLd.push({
@@ -85,6 +89,9 @@ if (faq.length) {
   description={description}
   ogType="article"
   canonicalURL={canonicalPath}
+  image={ogImage}
+  imageAlt={post.data.title}
+  markdownPath={postMarkdownPath(post)}
   publishedTime={post.data.date}
   modifiedTime={modifiedTime}
   jsonLd={jsonLd}

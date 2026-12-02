@@ -5,9 +5,10 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && cp dist/feed.xml dist/feed.rss && cp dist/sitemap-0.xml dist/sitemap.xml",
+    "build": "node scripts/og/generate.mjs && astro build && cp dist/feed.xml dist/feed.rss && cp dist/sitemap-0.xml dist/sitemap.xml",
     "preview": "astro preview",
-    "covers": "node scripts/covers/generate.mjs"
+    "covers": "node scripts/covers/generate.mjs",
+    "og": "node scripts/og/generate.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",

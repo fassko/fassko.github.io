@@ -7,11 +7,17 @@ import { absoluteUrl, pageTitle as formatPageTitle, seoDescription } from '@/uti
 
 interface Props {
   title?: string;
+  /** Exact <title>, skipping the "| Kristaps Grinbergs" suffix (home page). */
+  fullTitle?: string;
   description?: string;
   /** Open Graph type. Use `article` for blog posts. */
   ogType?: 'website' | 'article';
   /** Absolute or site-relative image for OG/Twitter. Defaults to site OG image. */
   image?: string;
+  /** Alt text for the OG/Twitter image. */
+  imageAlt?: string;
+  /** Site path of this page's Markdown copy, advertised for agents. */
+  markdownPath?: string;
   /** Override canonical URL (absolute or path). Defaults to current page URL. */
   canonicalURL?: string;
   /** Soft-redirect fallback when host has no HTTP 301 support. */
@@ -25,9 +31,12 @@ interface Props {
 
 const {
   title,
+  fullTitle,
   description,
   ogType = 'website',
   image = siteConfig.ogImage,
+  imageAlt,
+  markdownPath,
   canonicalURL,
   refreshTo,
   noindex = false,
@@ -36,11 +45,11 @@ const {
   jsonLd,
 } = Astro.props;
 
-const pageTitle = formatPageTitle(title);
+const pageTitle = fullTitle ?? formatPageTitle(title);
 const pageDescription = seoDescription(description);
 const canonical = absoluteUrl(canonicalURL ?? Astro.url.pathname);
 const ogImage = absoluteUrl(image);
-const ogImageAlt = `${siteConfig.name} — Full-Stack, AI, Mobile & Blockchain developer`;
+const ogImageAlt = imageAlt ?? `${siteConfig.name} — ${siteConfig.role}`;
 const robots = noindex ? 'noindex, nofollow' : 'index, follow';
 
 const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -146,6 +155,7 @@ const gaInlineScript = gaMeasurementId
       title="llms.txt"
       href="/llms.txt"
     />
+    {markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
     {
       jsonLdBlocks.map((block) => (
         <script type="application/ld+json" set:html={JSON.stringify(block)} />
