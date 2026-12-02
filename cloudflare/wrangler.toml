@@ -1,0 +1,10 @@
+# Wrangler config for the Markdown negotiation Worker in front of kristaps.me.
+# Deploy: npx wrangler deploy --config cloudflare/wrangler.toml
+name = "kristaps-markdown-negotiation"
+main = "markdown-negotiation.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [
+  { pattern = "kristaps.me/*", zone_name = "kristaps.me" },
+]

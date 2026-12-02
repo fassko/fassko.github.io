@@ -6,8 +6,15 @@ kristaps.me is served by GitHub Pages behind Cloudflare. GitHub Pages only serve
 
 `markdown-negotiation.js` returns the Markdown copy of a page when a request sends `Accept: text/markdown`, and adds `Vary: Accept`. The `.md` files themselves are built by Astro (`src/pages/**/*.md.ts`).
 
-1. Cloudflare dashboard → Workers & Pages → Create → Worker. Paste `markdown-negotiation.js` and deploy.
-2. Worker → Settings → Domains & Routes → Add route: `kristaps.me/*` (zone kristaps.me).
+1. Deploy with Wrangler (config in `wrangler.toml`, route `kristaps.me/*`):
+
+   ```sh
+   npx wrangler login            # once; opens the browser
+   npx wrangler deploy --config cloudflare/wrangler.toml
+   ```
+
+   Without a browser, set `CLOUDFLARE_API_TOKEN` to a token with *Workers Scripts: Edit* (account) and *Workers Routes: Edit* (zone kristaps.me) instead of logging in.
+2. To remove it: `npx wrangler delete --config cloudflare/wrangler.toml`.
 3. Check:
 
    ```sh
