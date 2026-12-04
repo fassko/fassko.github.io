@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Flare MCP Server: Flare Network data for coding agents | Kristaps Grinbergs</title><meta name="description" content="The Flare MCP server connects Cursor, Claude Code, Claude Desktop, and other MCP clients to live Flare Network data. No API key. Responses are JSON over…"><meta name="author" content="Kristaps Grinbergs"><meta name="robots" content="index, follow"><link rel="canonical" href="https://kristaps.me/projects/flare-mcp/"><script>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const theme =
+          stored === 'light' || stored === 'dark'
+            ? stored
+            : window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script><meta property="og:site_name" content="Kristaps Grinbergs"><meta property="og:title" content="Flare MCP Server: Flare Network data for coding agents | Kristaps Grinbergs"><meta property="og:description" content="The Flare MCP server connects Cursor, Claude Code, Claude Desktop, and other MCP clients to live Flare Network data. No API key. Responses are JSON over…"><meta property="og:image" content="https://kristaps.me/og/projects/flare-mcp.jpg"><meta property="og:image:secure_url" content="https://kristaps.me/og/projects/flare-mcp.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Flare MCP Server"><meta property="og:type" content="website"><meta property="og:url" content="https://kristaps.me/projects/flare-mcp/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@fassko"><meta name="twitter:title" content="Flare MCP Server: Flare Network data for coding agents | Kristaps Grinbergs"><meta name="twitter:description" content="The Flare MCP server connects Cursor, Claude Code, Claude Desktop, and other MCP clients to live Flare Network data. No API key. Responses are JSON over…"><meta name="twitter:image" content="https://kristaps.me/og/projects/flare-mcp.jpg"><meta name="twitter:image:alt" content="Flare MCP Server"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"></noscript><link rel="stylesheet" href="/styles.css?v=4bffa2542d"><link rel="apple-touch-icon-precomposed" sizes="120x120" href="/apple-touch-icon-120x120.png"><link rel="icon" href="/favicon.png" type="image/png"><link rel="alternate" type="application/rss+xml" title="Subscribe to Kristaps Grinbergs" href="/feed.rss"><link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt"><link rel="alternate" type="text/markdown" href="/projects/flare-mcp.md"><script type="application/ld+json">{"@context":"https://schema.org","name":"Flare MCP Server","description":"The Flare MCP server connects Cursor, Claude Code, Claude Desktop, and other MCP clients to live Flare Network data. No API key. Responses are JSON over streamable HTTP at mcp.flare.network.","url":"https://kristaps.me/projects/flare-mcp/","author":{"@type":"Person","@id":"https://kristaps.me/#person","name":"Kristaps Grinbergs","url":"https://kristaps.me","jobTitle":"Developer Relations Engineer Lead"},"keywords":"mcp, ai, agents","image":"https://kristaps.me/_astro/flare-mcp.C0fASafm.jpg","@type":"CreativeWork","sameAs":"https://mcp.flare.network/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kristaps.me/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://kristaps.me/projects/"},{"@type":"ListItem","position":3,"name":"Flare MCP Server","item":"https://kristaps.me/projects/flare-mcp/"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-HBCE3H3QVL"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-HBCE3H3QVL");</script></head> <body>  <header class="header"> <div class="header-wrapper"> <div class="main-title"> <a href="/">Kristaps Grinbergs</a> </div> <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"> <span aria-hidden="true"></span> <span aria-hidden="true"></span> <span aria-hidden="true"></span> </button> <nav class="nav-container" id="site-nav" data-nav aria-label="Primary"> <ul class="nav"> <li class="nav-item"> <a href="/"> /home </a> </li><li class="nav-item"> <a href="/projects/" aria-current="page"> /projects </a> </li><li class="nav-item"> <a href="/blog/"> /blog </a> </li><li class="nav-item"> <a href="/talks/"> /talks </a> </li><li class="nav-item"> <a href="/about/"> /about </a> </li> </ul> <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle color theme" title="Toggle color theme"> <span class="theme-glyph theme-glyph-dark" aria-hidden="true">◐</span> <span class="theme-glyph theme-glyph-light" aria-hidden="true">◑</span> </button> <script>
+  (() => {
+    const storageKey = 'theme';
+    const root = document.documentElement;
+
+    function preferred() {
+      const stored = localStorage.getItem(storageKey);
+      if (stored === 'light' || stored === 'dark') return stored;
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+
+    function apply(theme) {
+      root.setAttribute('data-theme', theme);
+      const toggle = document.querySelector('[data-theme-toggle]');
+      if (toggle) {
+        toggle.setAttribute(
+          'aria-label',
+          theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
+        );
+        toggle.setAttribute(
+          'title',
+          theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
+        );
+      }
+    }
+
+    apply(preferred());
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        localStorage.setItem(storageKey, next);
+        apply(next);
+      });
+    });
+
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', (event) => {
+      if (localStorage.getItem(storageKey)) return;
+      apply(event.matches ? 'light' : 'dark');
+    });
+  })();
+</script> </nav> </div> </header> <script>
+  (() => {
+    const toggle = document.querySelector('[data-nav-toggle]');
+    const nav = document.querySelector('[data-nav]');
+    if (!toggle || !nav) return;
+
+    function setOpen(open) {
+      document.documentElement.classList.toggle('nav-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+
+    toggle.addEventListener('click', () => {
+      setOpen(!document.documentElement.classList.contains('nav-open'));
+    });
+
+    nav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!document.documentElement.classList.contains('nav-open')) return;
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (nav.contains(target) || toggle.contains(target)) return;
+      setOpen(false);
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    });
+  })();
+</script> <div class="wrapper"> <article class="project-page"> <p class="section-label"><a href="/projects/">Projects</a></p> <header class="project-header"> <h1 class="page-title">Flare MCP Server</h1> <p class="project-lede">A hosted MCP server at mcp.flare.network that gives coding agents live Flare Network data: Developer Hub search, chain state, and unsigned transactions for FTSO, FDC, FAssets, Smart Accounts, and Confidential Compute.</p>  <p class="project-tags">mcp · ai · agents</p> <div class="project-actions"> <a class="button button-primary" href="https://mcp.flare.network/" target="_blank" rel="noopener noreferrer">
+Visit mcp.flare.network <span aria-hidden="true">↗</span> </a>   </div> </header> <picture class="project-picture"> <source srcset="/_astro/flare-mcp.C0fASafm_ZEleec.avif 400w, /_astro/flare-mcp.C0fASafm_Z2wEGHG.avif 800w, /_astro/flare-mcp.C0fASafm_Z1EHG8j.avif 1200w" type="image/avif" sizes="(max-width: 860px) 100vw, 800px"><source srcset="/_astro/flare-mcp.C0fASafm_E2KmH.webp 400w, /_astro/flare-mcp.C0fASafm_Z1dgH6M.webp 800w, /_astro/flare-mcp.C0fASafm_Z1u72UP.webp 1200w" type="image/webp" sizes="(max-width: 860px) 100vw, 800px">  <img src="/_astro/flare-mcp.C0fASafm_27eBd7.jpg" srcset="/_astro/flare-mcp.C0fASafm_Z2aWG42.jpg 400w, /_astro/flare-mcp.C0fASafm_11TYgp.jpg 800w, /_astro/flare-mcp.C0fASafm_27eBd7.jpg 1200w" alt sizes="(max-width: 860px) 100vw, 800px" loading="eager" fetchpriority="high" decoding="async" width="1200" height="750" class="project-page-image"> </picture> <div class="blog-content"> <p>The Flare MCP server connects Cursor, Claude Code, Claude Desktop, and other MCP clients to live Flare Network data. No API key. Responses are JSON over streamable HTTP at <a href="https://mcp.flare.network/" target="_blank" rel="noopener noreferrer">mcp.flare.network</a>.</p><p>It searches the Developer Hub, reads chain and protocol state, and builds unsigned transactions for FTSO, FDC, FAssets, Smart Accounts, and Confidential Compute. The client signs and sends those transactions. The server does not.</p> <div class="project-gallery"> <img src="/images/flare-mcp.jpg" alt="Flare MCP Server" loading="lazy" decoding="async"> </div>   <h2>Stack</h2> <ul class="project-stack"> <li>MCP</li><li>Streamable HTTP</li><li>Flare RPC</li><li>Developer Hub</li> </ul>   <h2>Architecture</h2>  <h3>What the agent can do</h3> <p>Ask in plain language. flare is Flare Mainnet and coston2 is the testnet. Typical asks: the current FLR/USD price, FXRP agents with free collateral, what an XRPPayment attestation proves, or whether mainnet is synced and which FSP voting round is open.</p>  <h3>Reads and unsigned transactions</h3> <p>Tools that read state return chain and protocol data. Tools named *_build_* return an unsigned transaction and a simulation. Sign and send that transaction in your own wallet.</p>  <h3>How clients connect</h3> <p>Claude Code adds it with claude mcp add --transport http. Cursor points ~/.cursor/mcp.json at the same URL. Claude Desktop connects through mcp-remote because it starts a local command.</p>    <h2>Links</h2> <ul> <li> <a href="https://dev.flare.network/network/guides/flare-mcp-server" target="_blank" rel="noopener noreferrer"> Developer Hub guide </a> </li><li> <a href="/projects/flare-ai-skills/"> Flare AI Skills </a> </li> </ul>  <a class="post-next project-next" href="/projects/flare-ai-skills/">
+Next project: Flare AI Skills →
+</a> <aside class="post-author"> <p> <a href="/about/">Kristaps Grinbergs</a>  · 
+DevRel Engineer Lead at Flare Network
+</p> </aside> </div> </article> </div> <footer class="footer"> <div class="footer-inner"> <div class="footer-cta"> <h2 class="footer-title">Building something at the edge of AI and Web3?</h2> <p class="footer-copy">
+Open to consulting. Also happy to discuss speaking and workshops.
+<a href="/contact/">Contact</a> </p> <p class="footer-copy footer-machine">
+For agents: <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> ·
+<a href="/sitemap.xml">sitemap</a> · <a href="/feed.rss">RSS</a> </p> </div> <ul class="footer-links"> <li> <a class="footer-link" href="mailto:fassko@gmail.com"> <span class="footer-link-label"> <img class="footer-link-icon" src="/images/email.svg" alt=""> email </span> <span class="footer-link-value">fassko@gmail.com</span> </a> </li><li> <a class="footer-link" href="https://x.com/fassko" target="_blank" rel="noopener noreferrer"> <span class="footer-link-label"> <img class="footer-link-icon" src="/images/x.svg" alt=""> x </span> <span class="footer-link-value">@fassko</span> </a> </li><li> <a class="footer-link" href="https://github.com/fassko" target="_blank" rel="noopener noreferrer"> <span class="footer-link-label"> <img class="footer-link-icon" src="/images/github.svg" alt=""> github </span> <span class="footer-link-value">fassko</span> </a> </li><li> <a class="footer-link" href="https://www.linkedin.com/in/kristapsgrinbergs/" target="_blank" rel="noopener noreferrer"> <span class="footer-link-label"> <img class="footer-link-icon" src="/images/linkedin.svg" alt=""> linkedin </span> <span class="footer-link-value">kristapsgrinbergs</span> </a> </li><li> <a class="footer-link" href="https://t.me/kristapsgrinbergs" target="_blank" rel="noopener noreferrer"> <span class="footer-link-label"> <img class="footer-link-icon" src="/images/telegram.svg" alt=""> telegram </span> <span class="footer-link-value">kristapsgrinbergs</span> </a> </li> </ul> </div> </footer>  </body> </html>

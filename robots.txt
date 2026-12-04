@@ -1,0 +1,8 @@
+# Search engines and AI agents are welcome: search indexing, AI answers and citations, and training.
+# One wildcard rule covers every crawler (OAI-SearchBot, Claude-SearchBot, PerplexityBot, GPTBot,
+# ClaudeBot, Google-Extended, Bingbot, ...). Add a named group only to make an exception.
+User-agent: *
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+Sitemap: https://kristaps.me/sitemap-index.xml
